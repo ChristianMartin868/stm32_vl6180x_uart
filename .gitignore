@@ -1,0 +1,23 @@
+# Build / toolchain output
+build/
+Debug/
+Release/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# STM32CubeIDE
+.metadata/
+*.launch
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# macOS
+.DS_Store
