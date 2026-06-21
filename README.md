@@ -1,50 +1,49 @@
 # stm32_vl6180x_uart
 
-STM32-Firmware (Bare-Metal / HAL), die einen **VL6180x** Time-of-Flight-
-Abstandssensor per I²C ausliest und die Messwerte über UART ausgibt.
-Studienprojekt aus dem Modul *Autonome Systeme* (2020).
+STM32 firmware (bare-metal / HAL) that reads a **VL6180x** time-of-flight
+distance sensor over I²C and outputs the measurements over UART.
+Study project from the *Autonomous Systems* module (2020).
 
-> Reine Embedded-Firmware – **kein ROS**. STM32CubeMX/CubeIDE-Projekt.
+> Pure embedded firmware — **no ROS**. STM32CubeMX/CubeIDE project.
 
-## Funktionsweise
+## How it works
 
 `Src/main.c`:
 
-- Initialisiert per STM32-HAL: **I²C1** (400 kHz), **USART2** (115200 Baud, 8N1)
-  und GPIO.
-- Initialisiert den VL6180x (I²C-Adresse `0x52`) über `VL6180x_InitData` /
-  `VL6180x_Prepare`; ein I/O-Expander schaltet den Sensor via
-  `Expander_SetChipEn(1)` aktiv.
-- In der Hauptschleife (alle ~10 ms):
-  - `VL6180x_RangePollMeasurement` liest die Distanz,
-  - bei `errorStatus == 0` wird `range_mm` in **zwei Bytes** kodiert
-    (untere 5 Bit + Marker `0x20`, obere 5 Bit + Marker `0x40`) und per
-    `HAL_UART_Transmit` gesendet,
-  - im Fehlerfall werden `0xFF 0xFF` gesendet.
+- Initialises, via the STM32 HAL: **I²C1** (400 kHz), **USART2** (115200 baud,
+  8N1) and GPIO.
+- Initialises the VL6180x (I²C address `0x52`) via `VL6180x_InitData` /
+  `VL6180x_Prepare`; an I/O expander enables the sensor via
+  `Expander_SetChipEn(1)`.
+- In the main loop (every ~10 ms):
+  - `VL6180x_RangePollMeasurement` reads the distance,
+  - on `errorStatus == 0` the `range_mm` value is encoded into **two bytes**
+    (low 5 bits + marker `0x20`, high 5 bits + marker `0x40`) and sent via
+    `HAL_UART_Transmit`,
+  - on error `0xFF 0xFF` is sent.
 
-## Hardware / Peripherie
+## Hardware / peripherals
 
-| Peripherie | Verwendung                                  |
+| Peripheral | Use                                         |
 |------------|---------------------------------------------|
-| I²C1       | Kommunikation mit VL6180x (Adresse `0x52`)  |
-| USART2     | Ausgabe der Distanz (115200 Baud)           |
-| GPIO       | LED (LD2), Taster (B1), Expander-Enable      |
+| I²C1       | Communication with the VL6180x (address `0x52`) |
+| USART2     | Distance output (115200 baud)               |
+| GPIO       | LED (LD2), button (B1), expander enable     |
 
-## Abhängigkeiten im Code
+## Code dependencies
 
-Dieser Auszug enthält nur `main.c`. Zum Bauen werden zusätzlich benötigt:
+This excerpt contains only `main.c`. Building additionally requires:
 
-- `main.h` und die generierten STM32CubeMX-Dateien,
-- die STM32-HAL-Treiber für die verwendete MCU-Familie,
-- die VL6180x-Treiber-API: `vl6180x_api.h`, `vl6180x_userdef.h`
-  sowie die Expander-Funktionen (`Expander_GPIO_Init`, `Expander_SetChipEn`).
+- `main.h` and the generated STM32CubeMX files,
+- the STM32 HAL drivers for the MCU family used,
+- the VL6180x driver API: `vl6180x_api.h`, `vl6180x_userdef.h`
+  and the expander functions (`Expander_GPIO_Init`, `Expander_SetChipEn`).
 
-## Bauen
+## Build
 
-In ein STM32CubeIDE-/CubeMX-Projekt für das passende Board einbinden und mit der
-ARM-GCC-Toolchain übersetzen. Anschließend per ST-Link auf den Mikrocontroller
-flashen.
+Add it to an STM32CubeIDE/CubeMX project for the matching board and compile with
+the ARM-GCC toolchain. Then flash it onto the microcontroller via ST-Link.
 
-## Lizenz
+## License
 
-`Src/main.c` enthält STMicroelectronics-Boilerplate (BSD 3-Clause).
+`Src/main.c` contains STMicroelectronics boilerplate (BSD 3-Clause).
